@@ -2,6 +2,9 @@ const { Pool } = require('pg');
 
 const pool = new Pool({
     connectionString: 'postgresql://postgres.zcghkijhjztptiocfrfw:Tlchcmc159357@@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true',
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 2000,
 });
 
 pool.on('connect', () => {

@@ -10,11 +10,20 @@ const Products = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState(null);
+    const [activeImage, setActiveImage] = useState(null);
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
+
+    useEffect(() => {
+        if (selectedProduct) {
+            setActiveImage(selectedProduct.image);
+        } else {
+            setActiveImage(null);
+        }
+    }, [selectedProduct]);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -84,6 +93,11 @@ const Products = () => {
         }
     };
 
+    const getImageUrl = (img) => {
+        if (!img) return '';
+        return img.startsWith('http') ? img : `http://localhost:5001${img.startsWith('/') ? '' : '/'}${img}`;
+    };
+
     const totalPages = Math.ceil(totalRecords / pageSize);
 
     return (
@@ -132,7 +146,7 @@ const Products = () => {
                                     <tr key={product.id} onClick={() => setSelectedProduct(product)} style={{ cursor: 'pointer' }}>
                                         <td style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                             <img
-                                                src={product.image.startsWith('http') ? product.image : `http://localhost:5001${product.image.startsWith('/') ? '' : '/'}${product.image}`}
+                                                src={getImageUrl(product.image)}
                                                 alt={product.name}
                                                 style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px' }}
                                             />
@@ -217,11 +231,37 @@ const Products = () => {
                         </button>
                     </div>
 
-                    <img
-                        src={selectedProduct.image.startsWith('http') ? selectedProduct.image : `http://localhost:5001${selectedProduct.image.startsWith('/') ? '' : '/'}${selectedProduct.image}`}
-                        alt={selectedProduct.name}
-                        style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '12px', marginBottom: '1.5rem', border: '1px solid var(--border)' }}
-                    />
+                    <div style={{ marginBottom: '1.5rem' }}>
+                        <img
+                            src={getImageUrl(activeImage)}
+                            alt={selectedProduct.name}
+                            style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: '1rem' }}
+                        />
+
+                        {/* Thumbnails */}
+                        {selectedProduct.images && selectedProduct.images.length > 1 && (
+                            <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+                                {[selectedProduct.image, ...selectedProduct.images.filter(img => img !== selectedProduct.image)].map((img, index) => (
+                                    <img
+                                        key={index}
+                                        src={getImageUrl(img)}
+                                        alt={`${selectedProduct.name} - ${index}`}
+                                        onClick={() => setActiveImage(img)}
+                                        style={{
+                                            width: '60px',
+                                            height: '60px',
+                                            objectFit: 'cover',
+                                            borderRadius: '8px',
+                                            cursor: 'pointer',
+                                            border: activeImage === img ? '2px solid var(--accent)' : '1px solid var(--border)',
+                                            opacity: activeImage === img ? 1 : 0.6,
+                                            transition: 'all 0.2s'
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                         <div>
@@ -244,7 +284,7 @@ const Products = () => {
 
                         <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '0.5rem' }}>General Info</p>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.9rem' }}>
+                            <div style={{ gridTemplateColumns: '1fr 1fr', display: 'grid', gap: '0.75rem', fontSize: '0.9rem' }}>
                                 <div><span style={{ color: 'var(--text-muted)' }}>Category:</span> {selectedProduct.category}</div>
                                 <div><span style={{ color: 'var(--text-muted)' }}>Usage:</span> {selectedProduct.usage}</div>
                                 <div><span style={{ color: 'var(--text-muted)' }}>Brand:</span> {selectedProduct.brand}</div>
@@ -280,5 +320,3 @@ const Products = () => {
 };
 
 export default Products;
-
-

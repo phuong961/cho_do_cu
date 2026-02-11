@@ -15,6 +15,12 @@ app.use(cors());
 app.use(morgan('dev'));
 app.use(bodyParser.json());
 
+// Bypass ngrok browser warning
+app.use((req, res, next) => {
+    res.setHeader('ngrok-skip-browser-warning', 'true');
+    next();
+});
+
 // Serve static assets from the original project's backend folder
 app.use('/assets', express.static('D:/Cho_do_cu/backend/assets'));
 
@@ -48,8 +54,8 @@ app.post('/api/admin/login', async (req, res) => {
             res.status(401).json({ message: 'Invalid credentials' });
         }
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error' });
+        console.error('API Error:', err);
+        res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
 
@@ -85,8 +91,8 @@ app.get('/api/admin/orders', authenticateToken, async (req, res) => {
             limit
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error' });
+        console.error('API Error:', err);
+        res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
 
@@ -102,8 +108,8 @@ app.get('/api/admin/orders/:id', authenticateToken, async (req, res) => {
             items: itemsResult.rows
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error' });
+        console.error('API Error:', err);
+        res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
 
@@ -113,8 +119,8 @@ app.patch('/api/admin/orders/:id/complete', authenticateToken, async (req, res) 
         await pool.query('UPDATE orders SET status = \'completed\' WHERE id = $1', [id]);
         res.json({ message: 'Order marked as completed' });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error' });
+        console.error('API Error:', err);
+        res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
 
@@ -145,14 +151,17 @@ app.get('/api/admin/products', authenticateToken, async (req, res) => {
 
         const result = await pool.query(query, params);
         res.json({
-            data: result.rows,
+            data: result.rows.map(row => ({
+                ...row,
+                images: row.images || []
+            })),
             total,
             page,
             limit
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error' });
+        console.error('API Error:', err);
+        res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
 
